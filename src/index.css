@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; background: #0a0a0c; }
+  @media (min-width: 768px) { html { scroll-padding-top: 88px; } }
+  body { @apply bg-onix font-texto text-marfim antialiased; color-scheme: dark; margin: 0; overflow-x: clip; font-size: 16px; line-height: 1.6; }
+  h1, h2, h3 { @apply font-titulo font-medium; text-wrap: balance; }
+  :focus-visible { outline: 2px solid #f3cf65; outline-offset: 4px; border-radius: 6px; }
+  ::selection { background: #d4af37; color: #0a0a0c; }
+}
+
+@layer components {
+  .faixa { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8; }
+  .titulo { @apply text-[clamp(2rem,5vw,3.25rem)] leading-[1.06] text-marfim; }
+  .apoio { @apply max-w-[58ch] text-marfim/75; }
+
+  /* Latão escovado: usado em botões, molduras e pistões */
+  .latao { background: linear-gradient(180deg, #fff0b8 0%, #f3cf65 16%, #d4af37 46%, #aa7c11 82%, #c9962a 100%); }
+  .cilindro { background: linear-gradient(90deg, #6b4a0c 0%, #d4af37 18%, #fff0b8 32%, #f3cf65 46%, #c99a28 68%, #7d5710 100%); }
+
+  .botao { @apply relative inline-flex min-h-[52px] items-center justify-center gap-2 overflow-hidden rounded-full px-7 text-base font-semibold; }
+  .botao-ouro { @apply latao text-onix; box-shadow: inset 0 1px 0 #fff6d6, inset 0 -3px 0 rgba(90, 58, 8, .55), 0 14px 34px -12px rgba(212, 175, 55, .55); }
+  .botao-linha { @apply border border-ouro/60 bg-onix/60 text-marfim; }
+  .brilho::after { content: ""; position: absolute; inset: -20% auto -20% -45%; width: 34%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent); animation: brilho 5s ease-in-out infinite; }
+  .botao-linha.brilho::after { background: linear-gradient(90deg, transparent, rgba(243, 207, 101, .28), transparent); animation-delay: 1.2s; }
+
+  .campo { @apply block w-full min-w-0 rounded-xl border border-ouro/30 bg-onix px-4 py-3 text-base text-marfim placeholder:text-marfim/45; min-height: 50px; appearance: none; }
+  .campo:focus { outline: 2px solid #f3cf65; outline-offset: 0; border-color: transparent; }
+  .campo.erro { border-color: #e58a5a; }
+
+  /* Lâmpadas do letreiro. O brilho (box-shadow) é fixo; só a opacidade anima. */
+  .lampada { position: relative; flex: none; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a87b2a, #4a3006 70%); }
+  .lampada::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fffdf2, #ffe08a 45%, #f3b63a); box-shadow: 0 0 6px 2px rgba(255, 214, 110, .85), 0 0 18px 5px rgba(243, 182, 58, .45); }
+  .lampada:nth-child(odd)::after { animation: pisca-a 1s linear infinite; }
+  .lampada:nth-child(even)::after { animation: pisca-b 1s linear infinite; }
+
+  .esteira { display: flex; width: max-content; will-change: transform; animation: esteira var(--tempo, 40s) linear infinite; }
+  .esteira.para { animation-play-state: paused; }
+  /* Pausa ao passar o mouse. Só vale para mouse: no toque, o "hover" ficava preso e travava o letreiro. */
+  @media (hover: hover) and (pointer: fine) { .letreiro:hover .esteira { animation-play-state: paused; } }
+
+  .trilho { @apply flex gap-5 overflow-x-auto pb-4; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #aa7c11 transparent; }
+  .trilho > * { scroll-snap-align: center; min-width: 0; }
+}
+
+@keyframes brilho { 0%, 55% { transform: translateX(0) skewX(-20deg); } 85%, 100% { transform: translateX(560%) skewX(-20deg); } }
+@keyframes pisca-a { 0%, 46% { opacity: 1; } 54%, 100% { opacity: .1; } }
+@keyframes pisca-b { 0%, 46% { opacity: .1; } 54%, 100% { opacity: 1; } }
+@keyframes esteira { to { transform: translateX(-50%); } }
+@keyframes solo { 0%, 100% { transform: scaleY(.18); } 20% { transform: scaleY(.85); } 38% { transform: scaleY(.4); } 60% { transform: scaleY(1); } 80% { transform: scaleY(.55); } }
+@keyframes sopro { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 12% { opacity: .9; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
+@keyframes onda { 0% { transform: scale(.35); opacity: 0; } 18% { opacity: .75; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes pulso { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes reflexo { 0%, 40% { transform: translateX(-420px) skewX(-18deg); } 75%, 100% { transform: translateX(560px) skewX(-18deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .esteira.anda { animation: esteira var(--tempo, 40s) linear infinite !important; }
+}
